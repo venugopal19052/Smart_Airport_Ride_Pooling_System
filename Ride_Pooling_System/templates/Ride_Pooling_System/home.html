@@ -1,0 +1,101 @@
+{% extends 'Ride_Pooling_System/base.html' %}
+
+{% block content %}
+<style>
+    body {
+        background-image: url('https://images.unsplash.com/photo-1542296332-2e4473faf563?q=80&w=2070&auto=format&fit=crop');
+    }
+
+    .hero {
+        text-align: center;
+        padding: 5rem 2rem;
+        background: rgba(15, 23, 42, 0.4);
+        border-radius: 32px;
+        margin-bottom: 4rem;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        animation: fadeInDown 1s ease-out;
+    }
+
+    @keyframes fadeInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .hero h1 {
+        font-size: 4rem;
+        margin: 0 0 1rem 0;
+        background: linear-gradient(135deg, #fff 30%, #94a3b8);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 800;
+        letter-spacing: -1px;
+    }
+
+    .hero p {
+        font-size: 1.4rem;
+        color: rgba(255, 255, 255, 0.8);
+        max-width: 700px;
+        margin: 0 auto 2.5rem;
+        line-height: 1.6;
+    }
+
+    .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 2rem;
+    }
+
+    .feature-card {
+        transition: all 0.4s;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-10px) scale(1.02);
+    }
+</style>
+
+<div class="hero">
+    <h1>SkyLink Airport Pooling</h1>
+    <p>Experience the future of airport transfers. Fast, secure, and shared rides that save you money and protect the
+        planet.</p>
+    <div style="display: flex; gap: 1.5rem; justify-content: center;">
+        <a href="/request/" class="btn" style="padding: 1rem 2.5rem; font-size: 1.1rem;">Book a Ride Now</a>
+        <a href="/status/" class="btn btn-secondary"
+            style="background: rgba(255,255,255,0.1); color: white !important; border: 1px solid rgba(255,255,255,0.2); backdrop-filter: blur(4px);">Track
+            Status</a>
+    </div>
+</div>
+
+<div class="feature-grid">
+    <div class="card feature-card">
+        <div style="font-size: 3rem; margin-bottom: 1.5rem;">🌎</div>
+        <h3 style="margin: 0 0 0.5rem 0;">Shared Economy</h3>
+        <p style="color: #444; line-height: 1.5;">Reduce your carbon footprint and transfer costs by up to 60%. Smart
+            grouping means fewer cars and lower prices.</p>
+    </div>
+
+    <div class="card feature-card">
+        <div style="font-size: 3rem; margin-bottom: 1.5rem;">⏱️</div>
+        <h3 style="margin: 0 0 0.5rem 0;">Smart Logistics</h3>
+        <p style="color: #444; line-height: 1.5;">Our algorithm ensures minimal detours. You get home quickly while the
+            system handles the complex routing.</p>
+    </div>
+
+    <div class="card feature-card">
+        <div style="font-size: 3rem; margin-bottom: 1.5rem;">🛡️</div>
+        <h3 style="margin: 0 0 0.5rem 0;">Reliable Fleet</h3>
+        <p style="color: #444; line-height: 1.5;">All cabs are verified and tracked. Our live dashboard provides full
+            transparency for both admins and passengers.</p>
+    </div>
+</div>
+{% endblock %}

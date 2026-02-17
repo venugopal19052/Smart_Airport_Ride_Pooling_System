@@ -1,0 +1,184 @@
+{% extends 'Ride_Pooling_System/base.html' %}
+
+{% block content %}
+<style>
+    body {
+        background-image: url('https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?q=80&w=2070&auto=format&fit=crop');
+    }
+
+    .page-header {
+        margin-bottom: 3rem;
+        animation: fadeIn 1s ease-out;
+    }
+
+    .page-header h1 {
+        font-size: 3rem;
+        color: white;
+        margin: 0 0 0.5rem 0;
+        text-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    }
+
+    .page-header p {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 1.1rem;
+    }
+
+    .form-container {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+
+    @media (min-width: 900px) {
+        .form-container {
+            grid-template-columns: 1.5fr 1fr;
+        }
+    }
+
+    .preset-btn {
+        background: rgba(0, 0, 0, 0.05);
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        color: var(--dark);
+    }
+
+    .preset-btn:hover {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+    }
+
+    .error-box {
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid var(--danger);
+        color: var(--danger);
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+    }
+
+    .recent-ride-item {
+        display: flex; 
+        justify-content: space-between; 
+        align-items: center; 
+        padding: 1.25rem; 
+        border: 1px solid rgba(0,0,0,0.05);
+        border-radius: 12px;
+        margin-bottom: 1rem;
+        background: white;
+        transition: transform 0.2s;
+    }
+
+    .recent-ride-item:hover {
+        transform: translateX(5px);
+        border-color: var(--primary);
+    }
+</style>
+
+<div class="page-header">
+    <h1>Find Your Pool</h1>
+    <p>Tell us where you're going and we'll handle the rest.</p>
+</div>
+
+<div class="form-container">
+    <div class="card">
+        {% if errors %}
+        <div class="error-box">
+            <strong>Booking failed:</strong>
+            <ul style="margin: 0.5rem 0 0 0; font-size: 0.9rem;">
+                {% for field, messages in errors.items %}
+                    <li>{{ field }}: {{ messages|join:', ' }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <form method="post" style="max-width: none; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+            {% csrf_token %}
+            
+            <input type="hidden" name="source_lat" id="src_lat" value="0.0">
+            <input type="hidden" name="source_lng" id="src_lng" value="0.0">
+            <input type="hidden" name="dest_lat" id="dest_lat" value="0.0">
+            <input type="hidden" name="dest_lng" id="dest_lng" value="0.0">
+
+            <div style="grid-column: span 2;">
+                <label for="source">Pickup From</label>
+                <input type="text" id="source" name="source" required placeholder="e.g. Airport Terminal 1" style="font-size: 1.1rem;">
+            </div>
+
+            <div>
+                <label for="destination">Drop To</label>
+                <input type="text" id="destination" name="destination" required placeholder="e.g. Koramangala" style="font-size: 1.1rem;">
+            </div>
+
+            <div>
+                <label for="luggage_count">Luggage Items</label>
+                <input type="number" id="luggage_count" name="luggage_count" min="0" max="10" value="0" style="font-size: 1.1rem;">
+            </div>
+
+            <div style="grid-column: span 2; background: rgba(0,0,0,0.03); padding: 1.5rem; border-radius: 12px; margin-top: 0.5rem;">
+                <p style="margin: 0 0 1rem 0; font-size: 0.9rem; color: #666;"><strong>Quick Select Presets:</strong></p>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button type="button" class="preset-btn" onclick="setLoc('RGIA (Airport)', 'Banjara Hills', 17.2403, 78.4294, 17.4156, 78.4447)">Hyderabad</button>
+                    <button type="button" class="preset-btn" onclick="setLoc('KIA (Airport)', 'Indiranagar', 13.1986, 77.7066, 12.9719, 77.6412)">Bangalore</button>
+                    <button type="button" class="preset-btn" onclick="setLoc('MAA (Airport)', 'T-Nagar', 12.9941, 80.1709, 13.0418, 80.2341)">Chennai</button>
+                    <button type="button" class="preset-btn" onclick="setLoc('COK (Airport)', 'Fort Kochi', 10.1556, 76.3911, 9.9658, 76.2421)">Kochi</button>
+                </div>
+            </div>
+
+            <div style="grid-column: span 2; margin-top: 1rem;">
+                <button type="submit" class="btn" style="width: 100%; padding: 1.25rem; font-size: 1.1rem;">Request Group Match 🚀</button>
+            </div>
+        </form>
+    </div>
+
+    <div>
+        <div class="card" style="margin-bottom: 1.5rem; background: rgba(255,255,255,0.9);">
+            <h3 style="margin-top: 0; margin-bottom: 1.5rem; font-size: 1.25rem; color: var(--dark);">Recent Bookings</h3>
+            {% if recent_rides %}
+            <div style="display: flex; flex-direction: column;">
+                {% for ride in recent_rides %}
+                <div class="recent-ride-item">
+                    <div style="flex-grow: 1;">
+                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                            <span style="font-size: 0.75rem; background: #e2e8f0; padding: 2px 8px; border-radius: 4px; font-weight: 700;">#{{ ride.id }}</span>
+                            <span class="status-{{ ride.status }}" style="font-size: 0.7rem; padding: 2px 8px; border-radius: 10px;">{{ ride.status }}</span>
+                        </div>
+                        <p style="margin: 0; font-weight: 700; color: #1e293b; font-size: 0.95rem;">
+                            {{ ride.source }} <span style="color: var(--primary); margin: 0 4px;">→</span> {{ ride.destination }}
+                        </p>
+                        <p style="margin: 4px 0 0 0; font-size: 0.75rem; color: #64748b;">Requested {{ ride.created_at|timesince }} ago</p>
+                    </div>
+                    <a href="/status/?ride_id={{ ride.id }}" class="btn btn-secondary" style="padding: 6px 14px; font-size: 0.8rem; border-radius: 8px; margin-left: 1rem;">Track</a>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div style="text-align: center; padding: 2rem 0; color: #94a3b8;">
+                <p style="margin: 0; font-style: italic;">No recent bookings found.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="card" style="background: rgba(99, 102, 241, 0.9); border-color: rgba(255, 255, 255, 0.3); color: white; box-shadow: 0 10px 40px rgba(99, 102, 241, 0.4);">
+            <h4 style="margin-top: 0; color: white; font-weight: 700;">How it works</h4>
+            <p style="font-size: 0.9rem; line-height: 1.6; color: rgba(255,255,255,0.9); margin: 0;">We use an intelligent algorithm to match you with other passengers going to the same area. This saves you up to 60% on your fare while reducing airport congestion!</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    function setLoc(src, dst, slat, slng, dlat, dlng) {
+        document.getElementById('source').value = src;
+        document.getElementById('destination').value = dst;
+        document.getElementById('src_lat').value = slat;
+        document.getElementById('src_lng').value = slng;
+        document.getElementById('dest_lat').value = dlat;
+        document.getElementById('dest_lng').value = dlng;
+    }
+</script>
+{% endblock %}

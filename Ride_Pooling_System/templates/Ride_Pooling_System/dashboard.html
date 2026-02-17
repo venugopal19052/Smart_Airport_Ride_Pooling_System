@@ -1,0 +1,124 @@
+{% extends 'Ride_Pooling_System/base.html' %}
+
+{% block content %}
+<style>
+    body {
+        background-image: url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=2070&auto=format&fit=crop');
+    }
+
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-bottom: 3rem;
+        color: white;
+    }
+
+    .group-card {
+        border-top: 6px solid var(--primary);
+        position: relative;
+    }
+
+    .group-card::before {
+        content: "ACTIVE GROUP";
+        position: absolute;
+        top: 10px;
+        right: 1.5rem;
+        font-size: 0.7rem;
+        font-weight: 800;
+        letter-spacing: 2px;
+        opacity: 0.2;
+    }
+
+    .stat-label {
+        margin: 0;
+        font-size: 0.75rem;
+        color: #999;
+        font-weight: 700;
+    }
+
+    .stat-value {
+        margin: 0;
+        font-weight: 700;
+    }
+</style>
+
+<div class="dashboard-header">
+    <div>
+        <h1 style="margin: 0; font-size: 2.5rem; text-shadow: 0 4px 12px rgba(0,0,0,0.5);">Live Control Center</h1>
+        <p style="opacity: 0.8; margin: 0.5rem 0 0 0;">Monitoring group optimization, seat capacity, and luggage
+            constraints.</p>
+    </div>
+    <div style="text-align: right;">
+        <p style="margin: 0; font-weight: 700; color: var(--success);">● SYSTEM ONLINE</p>
+        <p style="margin: 0; font-size: 0.8rem; opacity: 0.6;">Auto-refreshing active pools</p>
+    </div>
+</div>
+
+<div style="display: grid; gap: 2rem;">
+    {% for group in groups %}
+    <div class="card group-card"
+        style="border-top-color: {% if group.status == 'TRAVELING' %}var(--success){% else %}var(--primary){% endif %};">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem;">
+            <div>
+                <h2 style="margin: 0; font-size: 1.5rem;">{{ group.cab.driver_name }}</h2>
+                <p style="margin: 0.25rem 0 0 0; color: #666; font-size: 0.9rem;">Vehicle ID: <strong>{{ group.cab.license_number }}</strong></p>
+            </div>
+            <div style="display: flex; gap: 2rem; text-align: right;">
+                <div>
+                    <p class="stat-label">CAPACITY</p>
+                    <p class="stat-value">{{ group.ride_requests.count }} / {{ group.cab.capacity }}</p>
+                </div>
+                <div>
+                    <p class="stat-label">LUGGAGE</p>
+                    <p class="stat-value">{{ group.total_luggage }} / {{ group.cab.item_capacity }}</p>
+                </div>
+                <div>
+                    <p class="stat-label">STATUS</p>
+                    <span class="status-{{ group.status }}">{{ group.status }}</span>
+                </div>
+            </div>
+        </div>
+
+        <h4 style="margin: 0 0 1rem 0; font-size: 0.9rem; text-transform: uppercase; color: #888; letter-spacing: 1px;">
+            Passenger Roster</h4>
+        <div style="overflow-x: auto;">
+            <table style="background: rgba(255, 255, 255, 0.4); min-width: 600px; border-radius: 12px;">
+                <thead>
+                    <tr>
+                        <th>Ride ID</th>
+                        <th>Pickup</th>
+                        <th>Destination</th>
+                        <th>Luggage</th>
+                        <th>Fare</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ride in group.ride_requests.all %}
+                    <tr>
+                        <td style="font-weight: 700;">#{{ ride.id }}</td>
+                        <td style="font-size: 0.85rem;">{{ ride.source }}</td>
+                        <td style="font-size: 0.85rem; font-weight: 600;">{{ ride.destination }}</td>
+                        <td>{{ ride.luggage_count }}</td>
+                        <td style="font-weight: 700; color: var(--primary);">₹{{ ride.fare }}</td>
+                        <td><span class="status-{{ ride.status }}" style="font-size: 0.8rem;">{{ ride.status }}</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div style="margin-top: 1.5rem; text-align: right;">
+            <p style="margin: 0; font-size: 0.8rem; color: #999;">Grouped {{ group.created_at|timesince }} ago</p>
+        </div>
+    </div>
+    {% empty %}
+    <div class="card"
+        style="text-align: center; padding: 5rem 2rem; border-style: dashed; background: rgba(255,255,255,0.1);">
+        <p style="font-size: 1.25rem; color: rgba(255,255,255,0.6);">No active cab groups are currently being optimized.
+        </p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

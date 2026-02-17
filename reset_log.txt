@@ -1,0 +1,4 @@
+Deleted 0 CabGroups and 0 RideRequests.
+Reset sequence for Ride_Pooling_System_riderequest
+Reset sequence for Ride_Pooling_System_cabgroup_ride_requests
+Success: Booking IDs will now start from 1.

@@ -1,0 +1,90 @@
+{% extends 'Ride_Pooling_System/base.html' %}
+
+{% block content %}
+<style>
+    .setup-container {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .table-container {
+        overflow-x: auto;
+        margin-top: 2rem;
+    }
+
+    .status-badge {
+        font-weight: 700;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+    }
+</style>
+
+<div class="setup-container">
+    <div style="margin-bottom: 3rem; color: white;">
+        <h1 style="margin: 0; font-size: 2.5rem; text-shadow: 0 4px 12px rgba(0,0,0,0.5);">Cab Fleet Management</h1>
+        <p style="opacity: 0.8; margin: 0.5rem 0 0 0;">Register new drivers and manage vehicle availability.</p>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-top: 0; margin-bottom: 2rem;">Register New Vehicle</h3>
+        <form method="post" style="max-width: none;">
+            {% csrf_token %}
+            <div class="form-grid">
+                <div>
+                    <label for="driver_name">Driver Name</label>
+                    <input type="text" id="driver_name" name="driver_name" required placeholder="e.g. John Doe">
+                </div>
+                <div>
+                    <label for="license_number">Vehicle Plate</label>
+                    <input type="text" id="license_number" name="license_number" required
+                        placeholder="e.g. KA-01-MJ-1234">
+                </div>
+                <div>
+                    <label for="capacity">Passenger Capacity</label>
+                    <input type="number" id="capacity" name="capacity" required  min="1" max="8">
+                </div>
+            </div>
+            <button type="submit" class="btn" style="width: 100%; padding: 1rem;">Add Vehicle to Fleet</button>
+        </form>
+    </div>
+
+    <div class="card" style="margin-top: 3rem;">
+        <h3 style="margin-top: 0; margin-bottom: 1.5rem;">Active Fleet List</h3>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Driver</th>
+                        <th>Vehicle Plate</th>
+                        <th>Status</th>
+                        <th style="text-align: center;">Capacity</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cab in cabs %}
+                    <tr>
+                        <td style="font-weight: 600;">{{ cab.driver_name }}</td>
+                        <td><code>{{ cab.license_number }}</code></td>
+                        <td>
+                            <span
+                                class="status-badge status-{% if cab.status == 'AVAILABLE' %}MATCHED{% else %}CANCELLED{% endif %}">
+                                {{ cab.status }}
+                            </span>
+                        </td>
+                        <td style="text-align: center;">{{ cab.capacity }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

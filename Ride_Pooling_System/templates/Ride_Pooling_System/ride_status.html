@@ -1,0 +1,138 @@
+{% extends 'Ride_Pooling_System/base.html' %}
+
+{% block content %}
+<style>
+    body {
+        background-image: url('https://images.unsplash.com/photo-1593950315186-76a92975b60c?q=80&w=2000&auto=format&fit=crop');
+    }
+
+    .status-container {
+        max-width: 700px;
+        margin: 0 auto;
+    }
+
+    .status-pill {
+        font-size: 1.25rem;
+        background: rgba(0, 0, 0, 0.03);
+        padding: 8px 20px;
+        border-radius: 30px;
+        display: inline-block;
+    }
+
+    .detail-label {
+        color: #666;
+        font-size: 0.8rem;
+        margin: 0 0 0.5rem 0;
+        text-transform: uppercase;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+    }
+
+    .detail-value {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .fare-value {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--primary);
+        margin: 0;
+    }
+
+    .cab-details-box {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05));
+        border: 1px solid rgba(16, 185, 129, 0.2);
+        padding: 1.5rem;
+        border-radius: 16px;
+        margin-bottom: 2rem;
+    }
+</style>
+
+<div class="status-container">
+    <h1 style="color: white; margin-bottom: 2rem; text-shadow: 0 4px 8px rgba(0,0,0,0.4);">Track Your Ride</h1>
+
+    <div class="card">
+        <form method="get" action="" style="max-width: none; display: flex; gap: 1rem; align-items: flex-end;">
+            <div style="flex-grow: 1;">
+                <label for="ride_id">Enter Your Booking ID</label>
+                <input type="number" id="ride_id" name="ride_id" required placeholder="e.g. 7"
+                    value="{{ request.GET.ride_id|default:'' }}">
+            </div>
+            <button type="submit" class="btn" style="padding: 0.75rem 2rem;">Track Now</button>
+        </form>
+    </div>
+
+    {% if ride %}
+    <div class="card" style="margin-top: 2rem; position: relative; overflow: hidden;">
+        <div style="position: absolute; top: 0; right: 0; width: 8px; height: 100%; background: var(--primary);"></div>
+
+        <div
+            style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem; border-bottom: 1px solid rgba(0,0,0,0.05); padding-bottom: 1.5rem;">
+            <div>
+                <h2 style="margin: 0; font-size: 1.75rem;">Booking #{{ ride.id }}</h2>
+                <p style="color: #666; margin: 0.25rem 0 0 0;">Requested {{ ride.created_at|timesince }} ago</p>
+            </div>
+            <div style="text-align: right;">
+                <span class="status-pill status-{{ ride.status }}">{{ ride.status }}</span>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2.5rem;">
+            <div>
+                <p class="detail-label">From</p>
+                <p class="detail-value">{{ ride.source }}</p>
+            </div>
+            <div>
+                <p class="detail-label">To</p>
+                <p class="detail-value">{{ ride.destination }}</p>
+            </div>
+            <div>
+                <p class="detail-label">Estimated Fare</p>
+                <p class="fare-value">₹{{ ride.fare }}</p>
+            </div>
+            <div>
+                <p class="detail-label">Items</p>
+                <p class="detail-value">{{ ride.luggage_count }} Luggage</p>
+            </div>
+        </div>
+
+        {% if ride.cab_group.exists %}
+        <div class="cab-details-box">
+            <h4 style="margin-top: 0; color: #065f46; margin-bottom: 1rem;">🚕 Driver & Cab Details</h4>
+            {% for group in ride.cab_group.all %}
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <p style="margin: 0;"><strong>Driver:</strong> {{ group.cab.driver_name }}</p>
+                <p style="margin: 0;"><strong>Vehicle:</strong> {{ group.cab.license_number }}</p>
+                <p style="margin: 0; grid-column: span 2;"><strong>Group Capacity:</strong> {{ group.ride_requests.count }} / {{ group.cab.capacity }} Seats</p>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div
+            style="background: rgba(15, 23, 42, 0.03); border: 2px dashed rgba(0,0,0,0.1); padding: 2rem; border-radius: 16px; margin-bottom: 2rem; text-align: center;">
+            <p style="margin: 0; color: #666; font-weight: 600;">Searching for a ride pool match... ⏳</p>
+            <p style="margin: 0.5rem 0 0 0; font-size: 0.85rem; color: #999;">We'll update this automatically as soon as
+                a group is formed.</p>
+        </div>
+        {% endif %}
+
+        {% if ride.status != 'CANCELLED' and ride.status != 'COMPLETED' %}
+        <form method="post" action="{% url 'cancel-ride' ride.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-secondary"
+                style="width: 100%; padding: 1rem; border: 1px solid rgba(239, 68, 68, 0.2); color: var(--danger) !important; font-weight: 700;">Cancel
+                This Booking</button>
+        </form>
+        {% endif %}
+    </div>
+    {% elif error %}
+    <div class="card" style="margin-top: 2rem; border-top: 6px solid var(--danger); text-align: center; padding: 3rem;">
+        <div style="font-size: 3rem; margin-bottom: 1rem;">⚠️</div>
+        <h3 style="margin: 0; color: var(--danger);">Booking Not Found</h3>
+        <p style="color: #666;">Please check the ID and try again.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

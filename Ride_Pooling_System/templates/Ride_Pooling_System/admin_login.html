@@ -1,0 +1,66 @@
+{% extends 'Ride_Pooling_System/base.html' %}
+
+{% block content %}
+<style>
+    body {
+        background-image: url('https://images.unsplash.com/photo-1554469384-e58fac16e23a?q=80&w=2070&auto=format&fit=crop');
+    }
+
+    .login-wrapper {
+        min-height: 60vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        animation: fadeIn 1s ease-out;
+    }
+
+    .login-card {
+        max-width: 450px;
+        width: 100%;
+        padding: 3rem;
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+    }
+</style>
+
+<div class="login-wrapper">
+    <div class="card login-card">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">🔐</div>
+            <h2 style="margin: 0; font-size: 2rem;">System Admin</h2>
+            <p style="color: #666; margin-top: 0.5rem;">Access the SkyLink management console.</p>
+        </div>
+
+        <form method="post" style="max-width: none;">
+            {% csrf_token %}
+            <div style="margin-bottom: 1.5rem;">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required placeholder="Enter your credentials"
+                    style="background: white;">
+            </div>
+            <div style="margin-bottom: 2rem;">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required placeholder="••••••••"
+                    style="background: white;">
+            </div>
+
+            {% if error %}
+            <div
+                style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); padding: 0.75rem; border-radius: 8px; margin-bottom: 1.5rem; color: var(--danger); font-size: 0.9rem; text-align: center; font-weight: 600;">
+                {{ error }}
+            </div>
+            {% endif %}
+
+            <button type="submit" class="btn" style="width: 100%; padding: 1rem; font-size: 1.1rem;">Authorize
+                Access</button>
+        </form>
+    </div>
+
+    <div
+        style="margin-top: 2rem; color: white; text-align: center; background: rgba(0,0,0,0.3); padding: 1rem 2rem; border-radius: 30px; font-size: 0.9rem; backdrop-filter: blur(4px);">
+        First time? Run <code>python manage.py createsuperuser</code>
+    </div>
+</div>
+{% endblock %}
